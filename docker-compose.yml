@@ -1,0 +1,30 @@
+services:
+  api:
+    build: .
+    container_name: sportpit-api
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      DATABASE_URL: "file:/app/data/prod.db"
+      JWT_ACCESS_SECRET: "${JWT_ACCESS_SECRET:-sportpit_access_secret_key_change_in_prod}"
+      JWT_REFRESH_SECRET: "${JWT_REFRESH_SECRET:-sportpit_refresh_secret_key_change_in_prod}"
+      JWT_ACCESS_EXPIRES_IN: "15m"
+      JWT_REFRESH_EXPIRES_IN: "7d"
+      UPLOAD_DIR: "uploads/products"
+      MAX_FILE_SIZE: "2097152"
+      CORS_ORIGIN: "*"
+    volumes:
+      - db_data:/app/data
+      - uploads_data:/app/uploads/products
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  db_data:
+  uploads_data:

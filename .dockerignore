@@ -1,0 +1,9 @@
+node_modules
+.env
+prisma/*.db
+prisma/*.db-journal
+prisma/data
+uploads/products/*
+!uploads/products/.gitkeep
+coverage
+.git
